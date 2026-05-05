@@ -1,6 +1,9 @@
 import cors from "cors";
 import express from "express";
 
+export * from "./client.js";
+export * from "./taskApi.js";
+
 import { connectDB } from "./config/db.js";
 import { env } from "./config/env.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";

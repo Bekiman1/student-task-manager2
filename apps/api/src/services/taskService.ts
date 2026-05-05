@@ -8,8 +8,8 @@ import type {
 import { TaskModel, toTask } from "../models/task.model.js";
 
 export interface GetAllTasksFilters {
-  status?: TaskStatus;
-  assignee?: string;
+  status?: TaskStatus | undefined;
+  assignee?: string | undefined;
 }
 
 function assertNonEmptyString(value: unknown, fieldName: string): asserts value is string {
