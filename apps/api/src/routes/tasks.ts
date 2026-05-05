@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { type Router, Router as createRouter } from "express";
 
 import { HttpError } from "../middleware/errorHandler.js";
 import {
@@ -16,12 +16,15 @@ import {
   updateTask,
 } from "../services/taskService.js";
 
-export const taskRouter = Router();
+export const taskRouter: Router = createRouter();
 
 taskRouter.get("/", async (req, res, next) => {
   try {
-    const filters = getTasksQuerySchema.parse(req.query);
-    const tasks = await getAllTasks(filters);
+    const { status, assignee } = getTasksQuerySchema.parse(req.query);
+    const tasks = await getAllTasks({
+      status: status ?? undefined,
+      assignee: assignee ?? undefined,
+    });
     res.json(tasks);
   } catch (error) {
     next(error);
@@ -45,8 +48,16 @@ taskRouter.get("/:id", async (req, res, next) => {
 
 taskRouter.post("/", async (req, res, next) => {
   try {
-    const body = createTaskBodySchema.parse(req.body);
-    const createdTask = await createTask(body);
+    const { studentId, title, description, status, priority, dueDate } =
+      createTaskBodySchema.parse(req.body);
+    const createdTask = await createTask({
+      studentId,
+      title,
+      description: description ?? undefined,
+      status: status ?? undefined,
+      priority: priority ?? undefined,
+      dueDate: dueDate ?? undefined,
+    });
     res.status(201).json(createdTask);
   } catch (error) {
     next(error);
@@ -56,8 +67,16 @@ taskRouter.post("/", async (req, res, next) => {
 taskRouter.patch("/:id", async (req, res, next) => {
   try {
     const { id } = taskIdParamsSchema.parse(req.params);
-    const body = updateTaskBodySchema.parse(req.body);
-    const updatedTask = await updateTask(id, body);
+    const { title, description, status, priority, dueDate, completedAt } =
+      updateTaskBodySchema.parse(req.body);
+    const updatedTask = await updateTask(id, {
+      title: title ?? undefined,
+      description: description ?? undefined,
+      status: status ?? undefined,
+      priority: priority ?? undefined,
+      dueDate: dueDate ?? undefined,
+      completedAt: completedAt ?? undefined,
+    });
 
     if (!updatedTask) {
       throw new HttpError(404, "Task not found");
